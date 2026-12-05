@@ -102,4 +102,46 @@ class MainActivity : Activity() {
             row(c.label, c.getIcon(0)) {
                 try {
                     la.startMainActivity(c.componentName, work, null, null)
-                } catch (e: Exceptio
+                } catch (e: Exception) {
+                    toast("Open it from the Work tab of your app drawer")
+                }
+            }
+        }
+        label("Add a clone", 20f, true)
+        val cloned = clones.map { it.applicationInfo.packageName }.toSet()
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(main, 0)
+            .filter { it.activityInfo.packageName != packageName && it.activityInfo.packageName !in cloned }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+        for (a in apps) {
+            val pkg = a.activityInfo.packageName
+            row(a.loadLabel(packageManager), a.loadIcon(packageManager)) { add(pkg) }
+        }
+    }
+
+    private fun add(pkg: String) {
+        try {
+            startActivity(Intent(CloneActivity.ACTION).putExtra("pkg", pkg))
+        } catch (e: Exception) {
+            toast("Could not reach the work profile")
+        }
+    }
+
+    private fun setup() {
+        if (!dpm.isProvisioningAllowed(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE)) {
+            toast("This phone does not allow a work profile")
+            return
+        }
+        val i = Intent(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE)
+        i.putExtra(
+            DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME,
+            ComponentName(this, CloneAdmin::class.java)
+        )
+        try {
+            startActivityForResult(i, 1)
+        } catch (e: Exception) {
+            toast("Could not start setup")
+        }
+    }
+}                    
