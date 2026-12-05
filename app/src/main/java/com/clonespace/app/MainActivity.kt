@@ -80,7 +80,8 @@ class MainActivity : Activity() {
         label("Clone Space", 26f, true)
         if (dpm.isProfileOwnerApp(packageName)) {
             label("This is the work-profile copy of Clone Space. Open Clone Space from your normal app list to add clones.", 16f)
-      try { CloneAdmin.link(this); label("Link to your main apps: ready", 16f) } catch (e: Exception) { label("Link failed: " + e, 16f) }      return
+      try { CloneAdmin.link(this); label("Link to your main apps: ready", 16f) } catch (e: Exception) { label("Link failed: " + e, 16f) }      
+            return
         }
         val work = la.profiles.firstOrNull { it != Process.myUserHandle() }
         if (work == null) {
