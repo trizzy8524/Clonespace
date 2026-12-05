@@ -124,7 +124,7 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent(CloneActivity.ACTION).putExtra("pkg", pkg))
         } catch (e: Exception) {
-            toast("Could not reach the work profile")
+toast("Could not reach: " + e.toString())            
         }
     }
 
